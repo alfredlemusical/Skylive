@@ -10,11 +10,26 @@ import {
   validateMutationOrigin,
   verifyAdminPassword,
 } from "./_shared/cms-auth.mjs";
-import { env } from "./_shared/cms-db.mjs";
+import { checkDatabaseHealth, ensureCmsSchema, env } from "./_shared/cms-db.mjs";
 
 export default async function handler(request, context) {
   const action = context.params.action;
   if (!adminConfigured()) return json({ error: "L’administration n’est pas configurée." }, 503);
+
+  if (action === "health" && request.method === "GET") {
+    const auth = getAdminSession(request);
+    if (!auth) return json({ error: "Connexion administrateur requise." }, 401);
+    try {
+      await ensureCmsSchema();
+      const health = await checkDatabaseHealth();
+      return health.ok
+        ? json(health)
+        : json({ ok: false, error: "Le schéma de production est absent.", ...health }, 503);
+    } catch (error) {
+      console.error("cms-health database unavailable", { name: error?.name, message: error?.message });
+      return json({ ok: false, error: "La base de données persistante est inaccessible. Vérifiez la base attachée au site Netlify et ses variables d’environnement." }, 503);
+    }
+  }
 
   if (action === "session" && request.method === "GET") {
     const admin = getAdminSession(request);
