@@ -16,6 +16,13 @@ export default async function handler(request, context) {
   const action = context.params.action;
   if (!adminConfigured()) return json({ error: "L’administration n’est pas configurée." }, 503);
 
+  // Netlify's dynamic /api/admin/:action route also catches /api/admin/media.
+  // Delegate those requests to the Blobs-backed media handler before handling auth actions.
+  if (action === "media") {
+    const { default: mediaHandler } = await import("./cms-media.mjs");
+    return mediaHandler(request, context);
+  }
+
   if (action === "health" && request.method === "GET") {
     const auth = getAdminSession(request);
     if (!auth) return json({ error: "Connexion administrateur requise." }, 401);

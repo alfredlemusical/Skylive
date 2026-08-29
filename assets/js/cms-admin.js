@@ -173,7 +173,11 @@ function fieldHtml(key, label, type, value) {
   if (type === "textarea") {
     return `<label class="${full.trim()}">${escapeHtml(label)}<textarea name="${key}" maxlength="4000">${safe}</textarea></label>`;
   }
-  return `<label>${escapeHtml(label)}<input name="${key}" value="${safe}" ${type === "url" ? 'list="media-options"' : ""} maxlength="1200"></label>`;
+  if (type === "url") {
+    return `<label>${escapeHtml(label)}<input name="${key}" value="${safe}" list="media-options" maxlength="1200">
+      <span class="cms-inline-upload"><input type="file" accept="image/jpeg,image/png,image/webp" data-inline-image-upload data-target="${escapeHtml(key)}"><small>ou importer directement une image</small></span></label>`;
+  }
+  return `<label>${escapeHtml(label)}<input name="${key}" value="${safe}" maxlength="1200"></label>`;
 }
 
 function createAboutBlockId() {
@@ -201,12 +205,9 @@ function aboutBlockHtml(block = {}, index = 0) {
         <option value="image-right" ${layout === "image-right" ? "selected" : ""}>Image à droite</option>
       </select></label>
       <label class="full">Texte<textarea data-about-field="body" maxlength="3000" required>${escapeHtml(block.body || "")}</textarea></label>
-      <label>URL de l’image<input data-about-field="imageUrl" value="${escapeHtml(imageUrl)}" list="media-options" maxlength="600"></label>
+      <label>URL de l’image<input data-about-field="imageUrl" value="${escapeHtml(imageUrl)}" list="media-options" maxlength="600">
+        <span class="cms-inline-upload"><input type="file" accept="image/jpeg,image/png,image/webp" data-inline-image-upload data-target="about-image"><small>ou importer directement une image</small></span></label>
       <label>Texte alternatif<input data-about-field="imageAlt" value="${escapeHtml(block.imageAlt || "")}" maxlength="180"></label>
-      <label class="full">Choisir dans la médiathèque<select data-about-media>
-        <option value="">Sélectionner une image</option>
-        ${state.media.map((item) => `<option value="${escapeHtml(item.url)}" data-alt="${escapeHtml(item.alt)}" ${item.url === imageUrl ? "selected" : ""}>${escapeHtml(item.alt)}</option>`).join("")}
-      </select></label>
       <div class="cms-about-preview full"><img data-about-preview src="${escapeHtml(imageUrl)}" alt="" ${imageUrl ? "" : "hidden"}></div>
     </div>
   </article>`;
@@ -284,12 +285,12 @@ function contentImagePicker(selectedUrl = "") {
   }).join("");
   return `<section class="cms-content-image-picker full" aria-labelledby="content-image-picker-title">
     <div>
-      <p class="cms-kicker" id="content-image-picker-title">Médiathèque</p>
-      <p>Choisissez l’image qui doit apparaître sur la page publique.</p>
+      <p class="cms-kicker" id="content-image-picker-title">Image</p>
+      <p>Importez directement l’image qui doit apparaître sur la page publique.</p>
     </div>
-    <div class="cms-image-choices">
-      ${choices || '<p class="cms-empty">Importez d’abord une image dans la rubrique Médias.</p>'}
-    </div>
+    <div class="cms-inline-upload cms-inline-upload-prominent"><label>Importer une nouvelle image ici
+      <input type="file" accept="image/jpeg,image/png,image/webp" data-inline-image-upload data-target="content-image">
+    </label></div>
   </section>`;
 }
 
@@ -334,12 +335,9 @@ function artistGalleryEditor(gallery = []) {
     <label>Liens de la galerie
       <textarea name="galleryLinks" rows="7" maxlength="7600" placeholder="/api/media/…&#10;https://exemple.fr/photo.webp&#10;https://youtu.be/…">${escapeHtml(urls.join("\n"))}</textarea>
     </label>
-    <div class="cms-gallery-media-picker">
-      <p class="cms-kicker">Ajouter depuis la médiathèque</p>
-      <div class="cms-gallery-media-actions">
-        ${state.media.map((item) => `<button type="button" data-add-gallery-media data-url="${escapeHtml(item.url)}" aria-label="Ajouter ${escapeHtml(item.alt)} à la galerie"><img src="${escapeHtml(item.url)}" alt=""><span>+ Ajouter</span></button>`).join("") || "<p>Aucune image disponible.</p>"}
-      </div>
-    </div>
+    <div class="cms-inline-upload cms-inline-upload-prominent"><label>Importer une image dans la galerie
+      <input type="file" accept="image/jpeg,image/png,image/webp" data-inline-image-upload data-target="gallery-image">
+    </label></div>
     <div>
       <p class="cms-kicker">Aperçu de l’ordre</p>
       <div class="cms-gallery-preview" data-gallery-preview>${galleryPreviewHtml(urls)}</div>
@@ -810,6 +808,55 @@ async function uploadMedia(event) {
   }
 }
 
+async function uploadInlineImage(input) {
+  const file = input.files?.[0];
+  if (!file) return;
+  const form = new FormData();
+  form.append("file", file);
+  form.append("alt", file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").slice(0, 180));
+  input.disabled = true;
+  setStatus("Import de l’image…");
+  try {
+    const result = await api("/api/admin/media", { method: "POST", body: form });
+    const media = result.media;
+    state.media.unshift({ ...media, createdAt: new Date().toISOString() });
+    const target = input.dataset.target;
+    const container = input.closest("form") || input.closest("[data-about-block]");
+    if (target === "gallery-image") {
+      const galleryInput = els.contentForm.querySelector('[name="galleryLinks"]');
+      const urls = galleryInput.value.split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
+      if (urls.length >= 12) throw new Error("La galerie est limitée à 12 médias.");
+      urls.push(media.url);
+      galleryInput.value = urls.join("\n");
+      updateArtistGalleryPreview();
+      markDirty();
+      setStatus("Image importée dans la galerie — enregistrez pour publier");
+      input.value = "";
+      return;
+    }
+    const imageInput = target === "about-image"
+      ? container?.querySelector('[data-about-field="imageUrl"]')
+      : target === "content-image"
+        ? container?.querySelector('[name="imageUrl"]')
+        : container?.querySelector(`[name="${CSS.escape(target)}"]`);
+    if (imageInput) imageInput.value = media.url;
+    const altInput = target === "about-image"
+      ? container?.querySelector('[data-about-field="imageAlt"]')
+      : container?.querySelector('[name="imageAlt"]');
+    if (altInput && !altInput.value.trim()) altInput.value = media.alt;
+    if (target === "about-image") updateAboutBlockPreview(container);
+    if (target === "content-image") {
+      container?.querySelectorAll("[data-select-content-image]").forEach((button) => button.classList.toggle("selected", button.dataset.url === media.url));
+    }
+    setStatus("Image importée et sélectionnée — enregistrez pour publier");
+    input.value = "";
+  } catch (error) {
+    setStatus(error.message, true);
+  } finally {
+    input.disabled = false;
+  }
+}
+
 async function archiveMedia(id) {
   if (!confirm("Archiver cette image ? Cette action est refusée si elle est encore utilisée.")) return;
   try {
@@ -968,6 +1015,10 @@ els.pageForm.addEventListener("input", (event) => {
   if (event.target.matches('[data-about-field="imageUrl"]')) {
     updateAboutBlockPreview(event.target.closest("[data-about-block]"));
   }
+});
+document.addEventListener("change", (event) => {
+  const input = event.target.closest("[data-inline-image-upload]");
+  if (input) uploadInlineImage(input);
 });
 document.getElementById("add-project").addEventListener("click", () => openEditor("project"));
 document.getElementById("add-artist").addEventListener("click", () => openEditor("artist"));
