@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Castings et auditions — Skylive</title>
+  <meta name="description" content="Consultez les rôles ouverts dans les productions Skylive et envoyez votre candidature artistique en ligne.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/main.js"></script>
+  <script defer src="assets/js/cms-content.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="SKY LIVE, accueil"><img src="assets/logo.png" width="500" height="254" alt=""></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+      <nav class="main-nav" id="navigation" aria-label="Navigation principale">
+        <a href="index.html">Accueil</a>
+        <a href="projets.html">Projets</a>
+        <a href="artistes.html">Artistes</a>
+        <a href="a-propos.html">À propos</a>
+        <a href="casting.html" aria-current="page">Casting</a>
+        <a class="button button-small" href="index.html#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="section casting-list-section" id="roles" aria-labelledby="roles-title">
+      <div class="container">
+        <div class="section-heading casting-page-heading reveal">
+          <div>
+            <p class="eyebrow">Auditions Skylive</p>
+            <h1 id="roles-title">Rôles ouverts</h1>
+          </div>
+          <p>Découvrez les castings en cours et sélectionnez un rôle pour candidater.</p>
+        </div>
+
+        <div class="roles-grid" data-castings-list>
+          <p class="casting-empty">Aucun casting n’est disponible actuellement.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="casting-application" id="candidature" aria-label="Formulaire de candidature" data-casting-application hidden>
+      <div class="container">
+        <form class="form-card reveal" name="candidature-casting" method="POST" action="/merci" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form data-netlify-endpoint="/__forms.html" data-casting-form>
+          <input type="hidden" name="form-name" value="candidature-casting">
+          <input type="hidden" name="subject" value="Nouvelle candidature casting Skylive">
+          <p class="bot-field">
+            <label>Ne pas remplir ce champ <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+          </p>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="first-name">Prénom</label>
+              <input id="first-name" name="first_name" type="text" autocomplete="given-name" required>
+            </div>
+            <div class="field">
+              <label for="last-name">Nom</label>
+              <input id="last-name" name="last_name" type="text" autocomplete="family-name" required>
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" required>
+            </div>
+            <div class="field">
+              <label for="phone">Téléphone</label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel" required>
+            </div>
+            <div class="field">
+              <label for="city">Ville</label>
+              <input id="city" name="city" type="text" autocomplete="address-level2" required>
+            </div>
+            <div class="field field-full">
+              <label for="casting-choice">Casting souhaité</label>
+              <select id="casting-choice" name="casting_id" required data-casting-select>
+                <option value="">Sélectionnez un casting</option>
+              </select>
+              <input type="hidden" name="project_name" data-casting-project>
+              <input type="hidden" name="role_name" data-casting-role>
+            </div>
+            <div class="field field-full">
+              <label for="portfolio">Lien vidéo ou portfolio</label>
+              <input id="portfolio" name="portfolio_url" type="url" inputmode="url" placeholder="https://youtube.com/…">
+              <p class="field-help">YouTube, Vimeo, Drive ou site personnel.</p>
+            </div>
+            <div class="field field-full">
+              <label for="experience">Présentation et expérience</label>
+              <textarea id="experience" name="experience" required></textarea>
+            </div>
+            <div class="field field-full">
+              <label for="attachment">CV ou portfolio</label>
+              <input id="attachment" name="attachment" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+              <p class="field-help">Un seul fichier, 8 Mo maximum. Les vidéos doivent être partagées par lien.</p>
+            </div>
+            <label class="check-field field-full">
+              <input name="availability" type="checkbox" value="oui" required>
+              <span>Je suis disponible aux dates d’audition qui me seront communiquées.</span>
+            </label>
+            <label class="check-field field-full">
+              <input name="consent" type="checkbox" value="oui" required>
+              <span>J’accepte l’utilisation de mes informations dans le cadre des castings Skylive.</span>
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button class="button" type="submit">Envoyer ma candidature</button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-intro"><a class="brand" href="index.html" aria-label="SKY LIVE, accueil"><img src="assets/logo.png" width="500" height="254" alt=""></a><p>Création, production et diffusion de spectacles vivants qui rassemblent.</p></div>
+        <div><p class="footer-heading">Navigation</p><nav class="footer-links" aria-label="Navigation secondaire"><a href="projets.html">Projets</a><a href="artistes.html">Artistes</a><a href="a-propos.html">À propos</a><a href="casting.html">Casting</a></nav></div>
+        <div><p class="footer-heading">Contact</p><div class="footer-links"><a href="mailto:contact@skylive.fr">contact@skylive.fr</a><a href="tel:+33123456789">+33 1 23 45 67 89</a><span>Paris, France</span></div></div>
+      </div>
+      <div class="footer-bottom"><span>© <span data-year></span> Skylive — Tous droits réservés</span><span>Association & production de spectacles vivants</span></div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Dépendances et fichiers locaux
+node_modules/
+.netlify/
+.env
+.env.*
+tmp/
+*.log

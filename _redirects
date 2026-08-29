@@ -1,0 +1,3 @@
+/netlify/* / 404
+/admin-login.html /login.html 301
+/admin-login /login.html 301

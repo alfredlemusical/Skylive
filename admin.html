@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Administration — SKY LIVE</title>
+  <link rel="stylesheet" href="assets/css/cms-admin.css">
+  <script defer src="assets/js/cms-admin.js"></script>
+</head>
+<body class="cms-admin-page">
+  <a class="cms-skip" href="#cms-main">Aller au contenu</a>
+  <div class="cms-shell">
+    <aside class="cms-sidebar">
+      <a class="cms-logo" href="admin.html"><img src="assets/logo.png" width="500" height="254" alt="SKY LIVE"></a>
+      <p class="cms-kicker">Administration</p>
+      <nav aria-label="Navigation de l’administration">
+        <button class="cms-nav-item active" data-view="pages">Pages</button>
+        <button class="cms-nav-item" data-view="projects">Projets</button>
+        <button class="cms-nav-item" data-view="artists">Artistes</button>
+        <button class="cms-nav-item" data-view="castings">Castings</button>
+        <button class="cms-nav-item" data-view="dates">Dates</button>
+        <button class="cms-nav-item" data-view="messages">Messages</button>
+        <button class="cms-nav-item" data-view="applications">Candidatures</button>
+        <button class="cms-nav-item" data-view="media">Médias</button>
+      </nav>
+      <div class="cms-sidebar-bottom">
+        <a href="index.html" target="_blank" rel="noopener">Voir le site ↗</a>
+        <button id="cms-logout" type="button">Se déconnecter</button>
+      </div>
+    </aside>
+
+    <main class="cms-main" id="cms-main">
+      <header class="cms-topbar">
+        <button class="cms-menu-button" id="cms-menu-button" type="button" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
+        <div><p class="cms-kicker">SKY LIVE</p><h1 id="cms-view-title">Pages</h1></div>
+        <p class="cms-save-status" id="cms-status" role="status" aria-live="polite"></p>
+      </header>
+
+      <section class="cms-view active" data-panel="pages">
+        <div class="cms-page-tabs" id="page-tabs"></div>
+        <form class="cms-panel cms-form" id="page-form"></form>
+      </section>
+
+      <section class="cms-view" data-panel="projects">
+        <div class="cms-toolbar"><div><h2>Projets</h2><p>Ajoutez et organisez les spectacles du site.</p></div><button class="cms-button" id="add-project" type="button">+ Ajouter un projet</button></div>
+        <div class="cms-content-list" id="projects-list"></div>
+      </section>
+
+      <section class="cms-view" data-panel="artists">
+        <div class="cms-toolbar"><div><h2>Artistes</h2><p>Gérez les portraits et leurs spectacles associés.</p></div><button class="cms-button" id="add-artist" type="button">+ Ajouter un artiste</button></div>
+        <div class="cms-content-list" id="artists-list"></div>
+      </section>
+
+      <section class="cms-view" data-panel="castings">
+        <div class="cms-toolbar"><div><h2>Castings</h2><p>Ouvrez un rôle pour un projet déjà créé.</p></div><button class="cms-button" id="add-casting" type="button">+ Ajouter un casting</button></div>
+        <div class="cms-content-list" id="castings-list"></div>
+      </section>
+
+      <section class="cms-view" data-panel="dates">
+        <div class="cms-toolbar"><div><h2>Dates</h2><p>Gérez le calendrier de tous les spectacles Skylive.</p></div><button class="cms-button" id="add-date" type="button">+ Ajouter une date</button></div>
+        <div class="cms-content-list" id="dates-list"></div>
+      </section>
+
+      <section class="cms-view" data-panel="messages">
+        <div class="cms-toolbar"><div><h2>Messages</h2><p>Demandes reçues depuis le formulaire de contact.</p></div><button class="cms-button secondary" data-reload-submissions="contact" type="button">Actualiser</button></div>
+        <div class="cms-submissions" id="messages-list"></div>
+      </section>
+
+      <section class="cms-view" data-panel="applications">
+        <div class="cms-toolbar"><div><h2>Candidatures</h2><p>Candidatures reçues depuis la page Casting.</p></div><button class="cms-button secondary" data-reload-submissions="candidature-casting" type="button">Actualiser</button></div>
+        <div class="cms-submissions" id="applications-list"></div>
+      </section>
+
+      <section class="cms-view" data-panel="media">
+        <div class="cms-toolbar"><div><h2>Médiathèque</h2><p>JPEG, PNG ou WebP — 5 Mo maximum.</p></div></div>
+        <form class="cms-panel cms-media-form" id="media-form" enctype="multipart/form-data">
+          <label>Image<input name="file" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+          <label>Texte alternatif<input name="alt" maxlength="180" required></label>
+          <button class="cms-button" type="submit">Importer l’image</button>
+        </form>
+        <div class="cms-media-grid" id="media-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="cms-dialog" id="content-dialog">
+    <div class="cms-dialog-header"><h2 id="dialog-title">Modifier</h2><button type="button" data-close-dialog aria-label="Fermer">×</button></div>
+    <form class="cms-form" id="content-form"></form>
+  </dialog>
+</body>
+</html>

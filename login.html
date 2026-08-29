@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Connexion administration — SKY LIVE</title>
+  <link rel="stylesheet" href="assets/css/cms-admin.css">
+</head>
+<body class="cms-login-page">
+  <main class="cms-login-card">
+    <img src="assets/logo.png" width="500" height="254" alt="SKY LIVE">
+    <p class="cms-kicker">Administration</p>
+    <h1>Gérer le site</h1>
+    <p>Connectez-vous avec le compte administrateur configuré sur Netlify.</p>
+    <form id="admin-login-form">
+      <label for="admin-username">Identifiant</label>
+      <input id="admin-username" name="username" autocomplete="username" required>
+      <label for="admin-password">Mot de passe</label>
+      <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+      <p class="cms-feedback" id="login-feedback" role="status" aria-live="polite"></p>
+      <button class="cms-button" type="submit">Se connecter</button>
+    </form>
+    <a class="cms-back-link" href="index.html">← Retour au site public</a>
+  </main>
+  <script>
+    const form = document.getElementById("admin-login-form");
+    const feedback = document.getElementById("login-feedback");
+
+    async function request(url, options = {}) {
+      const response = await fetch(url, {
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+        ...options,
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Une erreur est survenue.");
+      return data;
+    }
+
+    request("/api/admin/session").then(() => location.replace("admin.html")).catch(() => {});
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = form.querySelector("button");
+      button.disabled = true;
+      feedback.textContent = "Connexion en cours…";
+      const values = new FormData(form);
+
+      try {
+        await request("/api/admin/login", {
+          method: "POST",
+          body: JSON.stringify({ username: values.get("username"), password: values.get("password") }),
+        });
+        location.replace("admin.html");
+      } catch (error) {
+        feedback.textContent = error.message;
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
