@@ -1057,6 +1057,7 @@ els.dialog.addEventListener("cancel", (event) => {
 document.getElementById("media-form").addEventListener("submit", uploadMedia);
 
 Promise.all([api("/api/admin/session"), loadMedia()])
+  .then(() => api("/api/admin/health"))
   .then(() => loadContent())
   .then(() => {
     const initialView = location.hash.slice(1);

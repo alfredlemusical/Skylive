@@ -10,7 +10,7 @@ const ALLOWED = new Map([
 ]);
 const MAX_SIZE = 5 * 1024 * 1024;
 
-export default async function handler(request, context) {
+async function handler(request, context) {
   const publicId = context.params.key;
   if (publicId) {
     if (request.method !== "GET") return json({ error: "Méthode non autorisée." }, 405);
@@ -68,8 +68,15 @@ export default async function handler(request, context) {
       metadata: { contentType: file.type, originalName: String(file.name || "").slice(0, 160), uploadedAt: new Date().toISOString() },
     });
     const url = `/api/media/${id}`;
-    await db.sql`INSERT INTO media (id, storage_key, public_url, alt_text, content_type, size_bytes)
-      VALUES (${id}, ${key}, ${url}, ${alt}, ${file.type}, ${file.size})`;
+    try {
+      await db.sql`INSERT INTO media (id, storage_key, public_url, alt_text, content_type, size_bytes)
+        VALUES (${id}, ${key}, ${url}, ${alt}, ${file.type}, ${file.size})`;
+    } catch (error) {
+      await store.delete(key).catch((cleanupError) => {
+        console.error("cms-media orphan cleanup failed", { key, name: cleanupError?.name, message: cleanupError?.message });
+      });
+      throw error;
+    }
     return json({ saved: true, media: { id, url, alt, contentType: file.type, size: file.size } }, 201);
   }
 
@@ -90,6 +97,15 @@ export default async function handler(request, context) {
   }
 
   return json({ error: "Méthode non autorisée." }, 405);
+}
+
+export default async function safeHandler(request, context) {
+  try {
+    return await handler(request, context);
+  } catch (error) {
+    console.error("cms-media persistence failed", { name: error?.name, message: error?.message });
+    return json({ error: "L’opération sur la médiathèque a échoué. Vérifiez la base persistante et le store Netlify Blobs." }, 503);
+  }
 }
 
 export const config = {

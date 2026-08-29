@@ -317,8 +317,13 @@
       renderShowDates(data);
       document.dispatchEvent(new CustomEvent("skylive:content-ready", { detail: data }));
     } catch (error) {
-      console.warn("Contenu CMS indisponible, affichage du contenu local.", error);
+      console.error("Contenu CMS indisponible : le contenu affiché peut être obsolète.", error);
       document.documentElement.classList.add("cms-fallback");
+      const notice = document.createElement("div");
+      notice.className = "cms-outage-notice";
+      notice.setAttribute("role", "status");
+      notice.textContent = "Le contenu mis à jour est temporairement indisponible. Veuillez réessayer dans quelques instants.";
+      document.body.prepend(notice);
     }
   }
 

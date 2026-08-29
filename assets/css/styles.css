@@ -13,6 +13,17 @@
   --header-height: 78px;
 }
 
+.cms-outage-notice {
+  position: fixed;
+  z-index: 1000;
+  inset: 0 0 auto;
+  padding: 0.8rem 1rem;
+  color: #fff;
+  background: #9d1c1c;
+  text-align: center;
+  font-weight: 700;
+}
+
 * {
   box-sizing: border-box;
 }

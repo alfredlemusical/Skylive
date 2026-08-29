@@ -174,7 +174,7 @@ async function replaceArtistProjects(artistId, projectSlugs) {
   }
 }
 
-export default async function handler(request, context) {
+async function handler(request, context) {
   const auth = requireAdmin(request);
   if (auth.response) return auth.response;
   if (request.method !== "GET" && !validateMutationOrigin(request)) return json({ error: "Origine refusée." }, 403);
@@ -428,6 +428,15 @@ export default async function handler(request, context) {
   }
 
   return json({ error: "Action non prise en charge." }, 405);
+}
+
+export default async function safeHandler(request, context) {
+  try {
+    return await handler(request, context);
+  } catch (error) {
+    console.error("cms-admin-content database mutation failed", { name: error?.name, message: error?.message });
+    return json({ error: "La sauvegarde n’a pas été effectuée. La base de données persistante est inaccessible ou mal configurée." }, 503);
+  }
 }
 
 export const config = {

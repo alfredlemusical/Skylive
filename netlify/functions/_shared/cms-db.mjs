@@ -9,6 +9,21 @@ export function env(name) {
   return globalThis.Netlify?.env?.get?.(name) || process.env[name] || "";
 }
 
+export function databaseConfiguration() {
+  const explicitConnection = Boolean(
+    env("NETLIFY_DATABASE_CONNECTION_STRING") ||
+    env("NETLIFY_DB_URL") ||
+    env("DATABASE_URL") ||
+    env("NETLIFY_DATABASE_URL") ||
+    env("POSTGRES_URL")
+  );
+  return {
+    explicitConnection,
+    netlifyDatabaseId: Boolean(env("NETLIFY_DATABASE_ID")),
+    runtime: globalThis.Netlify ? "netlify" : "local",
+  };
+}
+
 export function getDb() {
   if (!databaseClient) {
     const connectionString =
@@ -20,6 +35,16 @@ export function getDb() {
     databaseClient = connectionString ? getDatabase({ connectionString }) : getDatabase();
   }
   return databaseClient;
+}
+
+export async function checkDatabaseHealth() {
+  const db = getDb();
+  await db.sql`SELECT 1 AS ok`;
+  const schema = rows(await db.sql`SELECT to_regclass('public.site_pages') AS site_pages`)[0];
+  return {
+    ok: schema?.site_pages === "site_pages",
+    configuration: databaseConfiguration(),
+  };
 }
 
 export function rows(result) {
